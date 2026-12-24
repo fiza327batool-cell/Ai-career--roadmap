@@ -129,8 +129,8 @@ const verdict=s=>s>=75?"Strong fit":s>=50?"Promising fit":s>=25?"Early stage":"J
 
 /* ---------- 4. LOAD STATE ---------- */
 function load(k,fb){try{const v=JSON.parse(localStorage.getItem(k));return v??fb}catch(e){return fb}}
-let userSkills=load("acr_skills",[]);
-let role=load("acr_role",null);
+let userSkills=load("userSkills",[]);
+let role=localStorage.getItem("selectedRole");
 const demo=!userSkills.length;
 if(demo)userSkills=["Python","JavaScript","HTML","CSS","SQL","Git"];
 if(!ROLES[role])role="Data Analyst";
