@@ -11,6 +11,10 @@ const Store = {
   set(k, v) {
     try {
       localStorage.setItem(k, JSON.stringify(v));
+      // Agar Firestore sync attached ho toh cloud par bhi save karein
+      if (typeof window.syncToCloud === "function") {
+        window.syncToCloud(k, v);
+      }
     } catch (e) {}
   }
 };
