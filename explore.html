@@ -10,14 +10,37 @@
 <div class="flex flex-col items-center text-center space-y-2 mb-10">
 <span class="px-3 py-1 rounded-full bg-surface-container text-primary font-label-telemetry text-label-telemetry uppercase tracking-widest border border-outline-variant/30">Step 1</span>
 <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Choose Your Career</h1>
-<p class="font-body-md text-body-md text-on-surface-variant">Pick the role you want to work towards. We will build your roadmap around it.</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Pick a role below or type any career — our AI will build a custom roadmap for it.</p>
 </div>
 
-<div class="max-w-xl mx-auto mb-8">
-<label for="roleSelect" class="font-label-sm text-label-sm text-on-surface-variant uppercase block mb-2">Select a role</label>
-<select id="roleSelect" class="w-full px-4 py-3 rounded-full bg-surface-container-lowest border border-outline-variant/40 font-label-md text-label-md text-on-surface">
-<option value="">-- Choose a role --</option>
-</select>
+<div class="max-w-xl mx-auto mb-8 space-y-5">
+  <div>
+    <label for="roleSelect" class="font-label-sm text-label-sm text-on-surface-variant uppercase block mb-2">Select a role</label>
+    <select id="roleSelect" class="w-full px-4 py-3 rounded-full bg-surface-container-lowest border border-outline-variant/40 font-label-md text-label-md text-on-surface">
+      <option value="">-- Choose a role --</option>
+    </select>
+  </div>
+
+  <!-- Custom AI Career Input -->
+  <div class="p-4 rounded-3xl bg-surface-container-low border border-outline-variant/30">
+    <label for="customRoleInput" class="font-label-sm text-label-sm text-primary uppercase block mb-2">Or type your own career (AI-powered)</label>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <input
+        id="customRoleInput"
+        type="text"
+        placeholder="e.g., Mobile App Developer, Security Analyst, Electrical Engineer..."
+        class="flex-1 px-4 py-3 rounded-full bg-surface-container-lowest border border-outline-variant/40 font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+      />
+      <button
+        id="useCustomBtn"
+        type="button"
+        onclick="useCustomRole()"
+        class="px-6 py-3 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-all whitespace-nowrap"
+      >
+        Use This Career →
+      </button>
+    </div>
+  </div>
 </div>
 
 <div id="filters" class="flex flex-wrap justify-center gap-2 mb-10"></div>
@@ -35,7 +58,7 @@
 <footer class="w-full bg-surface-container-lowest mt-auto"><div class="max-w-[1280px] mx-auto px-margin md:px-margin-desktop py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-lg"><div class="flex flex-col items-center md:items-start gap-space-xs"><div class="flex items-center gap-space-sm"><span class="w-6 h-6 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-on-primary"><span class="material-symbols-outlined" style="font-size:14px">route</span></span><span class="font-headline-sm text-headline-sm text-on-surface">AI Career Roadmap</span></div><p class="font-body-sm text-body-sm text-on-surface-variant">Autonomous Career Intelligence</p></div><nav class="flex flex-wrap items-center justify-center gap-space-md md:gap-space-lg"><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="explore.html">Explore Careers</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="how-it-works.html">How It Works</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">Privacy</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">Terms</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">Status</a></nav><div class="font-body-sm text-body-sm text-on-surface-variant text-center md:text-right">© 2025 AI Career Roadmap Inc. All rights reserved.</div></div></footer>
 
 <script>
-const careers = [
+const builtInCareers = [
   { title: "Web Developer", category: "Engineering", tag: "High Demand", desc: "Full-Stack & React ecosystems, Next.js, Cloud architectures.", salary: "PKR125,000 /yr" },
   { title: "Data Analyst", category: "Analytics", tag: "Surge +28%", desc: "BI, SQL, Python automation & predictive analytics dashboards.", salary: "PKR118,000 /yr" },
   { title: "AI Engineer", category: "Intelligence", tag: "Highest Growth", desc: "LLMs, GenAI architectures, neural training & vector infrastructure.", salary: "PKR175,000 /yr" },
@@ -46,7 +69,40 @@ const careers = [
 
 const categories = ["All", "Engineering", "Analytics", "Intelligence", "Design", "Architecture", "Security"];
 
-// Restore a previously chosen role (if the user comes back to this page)
+// Auto-assign a category based on keywords in the searched career title
+function detectCategory(title) {
+  const t = title.toLowerCase();
+  if (/cyber|security|soc|hacker|pentest|penetration|infosec|forensic/.test(t)) return "Security";
+  if (/ai\b|ml\b|machine learning|deep learning|llm|nlp|genai|intelligence|prompt/.test(t)) return "Intelligence";
+  if (/data|analyst|analytics|bi\b|power bi|tableau|scientist|stat/.test(t)) return "Analytics";
+  if (/ui|ux|design|figma|graphic|product design|motion|illustrator/.test(t)) return "Design";
+  if (/architect|devops|sre|cloud|backend|distributed|system/.test(t)) return "Architecture";
+  if (/engineer|developer|flutter|mobile|app|web|frontend|react|android|ios|electrical|mechanical|civil|mechatronics|hardware/.test(t)) return "Engineering";
+  return "Engineering";
+}
+
+// Load saved custom careers from localStorage
+function loadCustomCareers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("customCareers") || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveCustomCareers(list) {
+  try {
+    localStorage.setItem("customCareers", JSON.stringify(list));
+  } catch (e) {}
+}
+
+let customCareers = loadCustomCareers();
+
+function getAllCareers() {
+  return [...builtInCareers, ...customCareers];
+}
+
 let selectedRole = "";
 try {
   selectedRole = (typeof Store !== "undefined" && Store.get("role")) || localStorage.getItem("selectedRole") || "";
@@ -58,15 +114,22 @@ let currentFilter = "All";
 const grid = document.getElementById("grid");
 const filters = document.getElementById("filters");
 const roleSelect = document.getElementById("roleSelect");
+const customRoleInput = document.getElementById("customRoleInput");
 const selectedText = document.getElementById("selectedText");
 const continueBtn = document.getElementById("continueBtn");
 
-careers.forEach(function (c) {
-  const option = document.createElement("option");
-  option.value = c.title;
-  option.textContent = c.title;
-  roleSelect.appendChild(option);
-});
+function populateDropdown() {
+  roleSelect.innerHTML = '<option value="">-- Choose a role --</option>';
+  getAllCareers().forEach(function (c) {
+    const option = document.createElement("option");
+    option.value = c.title;
+    option.textContent = c.title + (c.isCustom ? " (" + c.category + " • Saved)" : "");
+    roleSelect.appendChild(option);
+  });
+  if (selectedRole) {
+    roleSelect.value = selectedRole;
+  }
+}
 
 function showFilters() {
   filters.innerHTML = "";
@@ -91,10 +154,14 @@ function showFilters() {
 
 function showCards() {
   grid.innerHTML = "";
-  careers.forEach(function (c) {
+  const list = getAllCareers();
+  let shown = 0;
+
+  list.forEach(function (c) {
     if (currentFilter !== "All" && c.category !== currentFilter) {
       return;
     }
+    shown++;
     const card = document.createElement("div");
     let style = "p-6 rounded-3xl bg-surface-container-lowest/90 border cursor-pointer shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between ";
     if (c.title === selectedRole) {
@@ -117,20 +184,47 @@ function showCards() {
         '<span class="font-label-md text-label-md text-primary">' + (c.title === selectedRole ? "Selected ✓" : "Select →") + '</span>' +
       '</div>';
     card.onclick = function () {
-      chooseRole(c.title);
+      chooseRole(c.title, !!c.isCustom);
     };
     grid.appendChild(card);
   });
+
+  if (shown === 0) {
+    grid.innerHTML = '<div class="col-span-full text-center py-10 text-on-surface-variant font-body-md">No careers in this category yet. Type one above to add it!</div>';
+  }
 }
 
-function chooseRole(title) {
+function chooseRole(title, isCustom) {
   selectedRole = title;
-  roleSelect.value = title;
+  const all = getAllCareers();
+  const exists = all.find(function (c) { return c.title.toLowerCase() === title.toLowerCase(); });
 
-  // Save the role so the next pages (skills, analysis, roadmap) can use it
+  if (title && !exists) {
+    const category = detectCategory(title);
+    const newCareer = {
+      title: title,
+      category: category,
+      tag: "AI Custom",
+      desc: "Custom AI-powered career roadmap saved under " + category + ".",
+      salary: "AI Estimate",
+      isCustom: true
+    };
+    customCareers.unshift(newCareer);
+    saveCustomCareers(customCareers);
+    populateDropdown();
+  }
+
+  roleSelect.value = title;
+  if (!builtInCareers.some(function (c) { return c.title.toLowerCase() === title.toLowerCase(); })) {
+    customRoleInput.value = title;
+  } else {
+    customRoleInput.value = "";
+  }
+
   try {
     if (typeof Store !== "undefined") { Store.set("role", title); }
     localStorage.setItem("selectedRole", title);
+    localStorage.setItem("isCustomRole", isCustom || !builtInCareers.some(function (c) { return c.title.toLowerCase() === title.toLowerCase(); }) ? "true" : "false");
   } catch (e) {}
 
   if (title === "") {
@@ -138,25 +232,47 @@ function chooseRole(title) {
     continueBtn.disabled = true;
     continueBtn.classList.add("opacity-50", "cursor-not-allowed");
   } else {
-    selectedText.textContent = "You selected: " + title;
+    const matchedObj = getAllCareers().find(function (c) { return c.title.toLowerCase() === title.toLowerCase(); });
+    selectedText.textContent = "You selected: " + title + (matchedObj ? " (" + matchedObj.category + ")" : "");
     continueBtn.disabled = false;
     continueBtn.classList.remove("opacity-50", "cursor-not-allowed");
   }
   showCards();
 }
 
+function useCustomRole() {
+  const custom = customRoleInput.value.trim();
+  if (!custom) {
+    alert("Please type a career title first (e.g., Mobile App Developer or Electrical Engineer).");
+    customRoleInput.focus();
+    return;
+  }
+  const cat = detectCategory(custom);
+  currentFilter = cat; // Auto-switch to the matching category tab so user sees it grouped!
+  showFilters();
+  chooseRole(custom, true);
+}
+
+customRoleInput.addEventListener("keydown", function (e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    useCustomRole();
+  }
+});
+
 roleSelect.onchange = function () {
-  chooseRole(roleSelect.value);
+  chooseRole(roleSelect.value, false);
 };
 
 function goNext() {
   if (!selectedRole) {
-    alert("Please select a role first");
+    alert("Please select or enter a role first");
     return;
   }
   window.location.href = "skills.html";
 }
 
+populateDropdown();
 showFilters();
 if (selectedRole) {
   chooseRole(selectedRole);

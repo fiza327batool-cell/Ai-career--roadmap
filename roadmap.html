@@ -96,7 +96,7 @@ const sevOf=w=>w>=5?{t:"Critical",c:"bg-error-container text-on-error-container"
 /* ---------- STATE ---------- */
 const get=(k,fb)=>{try{return JSON.parse(localStorage.getItem(k))??fb}catch(e){return fb}};
 let A=get("acr_analysis",null);const demo=!A;
-if(demo)A={role:"Data Analyst",score:35,matched:["Python","SQL"],gaps:[{skill:"Excel",weight:4},{skill:"Statistics",weight:4},{skill:"Power BI",weight:3},{skill:"Data Visualization",weight:3},{skill:"Pandas",weight:3}]};
+if(demo)A={role:"Data Analyst",score:35,matched:["Python","SQL"],gaps:[{skill:"Excel",weight:4},{skill:"Statistics",weight:4},{skill:"Power BI",weight:3},{skill:"Data Visualization",weight:3},{skill:"Pandas",weight:3}],projects:[]};
 document.getElementById("demoNote").classList.toggle("hidden",!demo);
 let done=get("acr_progress",{});
 const save=()=>{
@@ -109,7 +109,8 @@ const save=()=>{
 
 /* ---------- BUILD PHASES ---------- */
 const skillTask=g=>({id:A.role+":"+g.skill,title:"Learn "+g.skill,weeks:weeksFor(g.weight),sev:sevOf(g.weight),res:resFor(g.skill)});
-const projTasks=(PROJECTS[A.role]||[]).map((p,i)=>({id:A.role+":proj"+i,title:p,weeks:2,proj:true,res:[]}));
+const customProjects = Array.isArray(A.projects) && A.projects.length ? A.projects : (PROJECTS[A.role] || []);
+const projTasks=customProjects.map((p,i)=>({id:A.role+":proj"+i,title:p,weeks:2,proj:true,res:[]}));
 const finalTasks=[
  {id:A.role+":cv",title:"Update your CV and LinkedIn with the new skills and projects",weeks:1,res:[]},
  {id:A.role+":apply",title:"Apply to 10 "+A.role+" roles and practise interviews",weeks:2,res:[]}];

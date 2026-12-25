@@ -41,6 +41,9 @@
 <select id="roleSelect" class="mt-1 w-full rounded-full bg-surface-container-lowest border border-outline-variant/40 px-5 py-3 font-label-md focus:outline-none focus:ring-2 focus:ring-primary"></select>
 </div></div>
 
+<div id="aiLoading" class="hidden max-w-xl mx-auto mb-8 p-4 rounded-2xl bg-surface-container text-primary font-label-sm text-center">
+Generating live AI skill analysis for <span id="aiLoadingRole" class="font-bold"></span>…</div>
+
 <div id="noSkills" class="hidden max-w-xl mx-auto mb-8 p-4 rounded-2xl bg-amber-soft text-amber-ink font-label-sm text-center">
 No skills found, so you are seeing a demo profile. <a href="skills.html" class="underline font-semibold">Add your skills</a> for real results.</div>
 
@@ -115,9 +118,9 @@ const ALIAS={js:"javascript",ecmascript:"javascript",ts:"typescript",reactjs:"re
 const norm=s=>{let k=String(s).toLowerCase().trim().replace(/\s+/g," ");return ALIAS[k]||ALIAS[k.replace(/[\s.\-]/g,"")]||k;};
 
 /* ---------- 3. MATCH LOGIC ---------- */
-function analyse(role,userSkills){
+function analyse(roleName, userSkills){
  const have=new Set(userSkills.map(norm));
- const req=ROLES[role].skills;
+ const req=ROLES[roleName].skills;
  const total=req.reduce((a,[,w])=>a+w,0);
  const matched=req.filter(([s])=>have.has(norm(s)));
  const gaps=req.filter(([s])=>!have.has(norm(s))).sort((a,b)=>b[1]-a[1]);
@@ -130,21 +133,77 @@ const verdict=s=>s>=75?"Strong fit":s>=50?"Promising fit":s>=25?"Early stage":"J
 /* ---------- 4. LOAD STATE ---------- */
 function load(k,fb){try{const v=JSON.parse(localStorage.getItem(k));return v??fb}catch(e){return fb}}
 let userSkills=load("userSkills",[]);
-let role=localStorage.getItem("selectedRole");
+let role=(typeof Store !== "undefined" && Store.get("role")) || localStorage.getItem("selectedRole") || "Data Analyst";
 const demo=!userSkills.length;
 if(demo)userSkills=["Python","JavaScript","HTML","CSS","SQL","Git"];
-if(!ROLES[role])role="Data Analyst";
 document.getElementById("noSkills").classList.toggle("hidden",!demo);
 
-/* ---------- 5. RENDER ---------- */
+/* ---------- 5. AI FETCH FOR CUSTOM ROLES ---------- */
+async function fetchAIAnalysis(customRole, skills){
+ const loadingEl = document.getElementById("aiLoading");
+ const loadingRoleEl = document.getElementById("aiLoadingRole");
+ loadingRoleEl.textContent = customRole;
+ loadingEl.classList.remove("hidden");
+
+ try {
+  const res = await fetch("ai.php", {
+   method: "POST",
+   headers: { "Content-Type": "application/json" },
+   body: JSON.stringify({ role: customRole, skills })
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) {
+   throw new Error(data.error || "AI request failed");
+  }
+  const matchedArr = Array.isArray(data.matched) ? data.matched.map(s => [s, 4]) : [];
+  const gapsArr = Array.isArray(data.gaps) ? data.gaps.map(g => [g.skill, Number(g.weight) || 4]).sort((a,b) => b[1]-a[1]) : [];
+  return {
+   score: typeof data.score === "number" ? data.score : 25,
+   matched: matchedArr,
+   gaps: gapsArr,
+   req: [...matchedArr, ...gapsArr],
+   projects: Array.isArray(data.projects) ? data.projects : []
+  };
+ } catch (e) {
+  console.warn("AI analysis error:", e);
+  const fallbackGaps = [
+   ["Core Foundations for " + customRole, 5],
+   ["Strategic Planning & Leadership", 5],
+   ["Operations & Management", 4],
+   ["Data-Driven Decision Making", 4],
+   ["Stakeholder Communication", 3]
+  ];
+  return {
+   score: 20,
+   matched: [],
+   gaps: fallbackGaps,
+   req: fallbackGaps,
+   projects: [
+    "Design a 90-day action plan for a " + customRole,
+    "Complete a real-world case study for " + customRole
+   ]
+  };
+ } finally {
+  loadingEl.classList.add("hidden");
+ }
+}
+
+/* ---------- 6. RENDER ---------- */
 const chip=(t,cls)=>`<span class="px-3 py-1.5 rounded-full font-label-sm ${cls}">${t}</span>`;
-function render(){
- const r=analyse(role,userSkills);
+
+async function render(){
+ let r;
+ if (ROLES[role]) {
+  r = analyse(role, userSkills);
+ } else {
+  r = await fetchAIAnalysis(role, userSkills);
+ }
+
  document.getElementById("targetName").textContent=role;
  document.getElementById("verdictBadge").textContent=verdict(r.score);
  document.getElementById("scoreText").textContent=r.score+"%";
  setTimeout(()=>document.getElementById("ring").setAttribute("stroke-dasharray",r.score+", 100"),50);
- document.getElementById("haveCount").textContent=r.matched.length+" / "+r.req.length;
+ document.getElementById("haveCount").textContent=r.matched.length+" / "+Math.max(r.req.length, r.matched.length + r.gaps.length);
  document.getElementById("gapCount").textContent=r.gaps.length;
 
  const top=r.gaps.slice(0,2).map(g=>g[0]);
@@ -154,7 +213,7 @@ function render(){
   :`You are at an early stage for ${role}. Start with ${top.join(" and ")}, the most important skills you are missing.`;
 
  document.getElementById("matched").innerHTML=r.matched.length?r.matched.map(([s])=>chip(`<span class="material-symbols-outlined text-[14px] align-middle mr-1">check_circle</span>${s}`,"bg-primary-fixed/60 text-primary")).join(""):`<p class="font-body-sm text-on-surface-variant">No matching skills yet. That is okay, the roadmap will start from the basics.</p>`;
- const reqSet=new Set(r.req.map(([s])=>norm(s)));
+ const reqSet=new Set(r.matched.map(([s])=>norm(s)));
  const extras=userSkills.filter(s=>!reqSet.has(norm(s)));
  document.getElementById("extra").innerHTML=extras.length?extras.map(s=>chip(s,"bg-surface-container text-on-surface-variant")).join(""):`<span class="font-body-sm text-on-surface-variant">None</span>`;
 
@@ -175,25 +234,38 @@ function render(){
  <div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-gradient-to-r from-secondary to-primary h-2 rounded-full" style="width:${o.score}%"></div></div></div>
  <p class="font-body-sm text-on-surface-variant">${o.gaps.length?"Missing: "+o.gaps.slice(0,3).map(g=>g[0]).join(", ")+(o.gaps.length>3?"…":""):"You cover every skill."}</p></div>
  <button data-role="${o.n}" class="switch mt-6 pt-4 border-t border-surface-container text-left font-label-md text-primary">Analyse for this role →</button></div>`).join("");
- document.querySelectorAll(".switch").forEach(b=>b.onclick=()=>{role=b.dataset.role;save();sel.value=role;render();window.scrollTo({top:0,behavior:"smooth"})});
+ document.querySelectorAll(".switch").forEach(b=>b.onclick=()=>{role=b.dataset.role;save();populateSelect();render();window.scrollTo({top:0,behavior:"smooth"})});
 
  save(r);
 }
+
 function save(r){
  try{
-  const analysisData = r ? {role,score:r.score,matched:r.matched.map(m=>m[0]),gaps:r.gaps.map(g=>({skill:g[0],weight:g[1]}))} : null;
-  localStorage.setItem("acr_role",JSON.stringify(role));
+  const analysisData = r ? {
+   role,
+   score: r.score,
+   matched: r.matched.map(m=>m[0]),
+   gaps: r.gaps.map(g=>({skill:g[0],weight:g[1]})),
+   projects: r.projects || []
+  } : null;
+  localStorage.setItem("selectedRole", role);
+  localStorage.setItem("acr_role", JSON.stringify(role));
   if(typeof Store !== "undefined") Store.set("acr_role", role);
   if(analysisData){
-   localStorage.setItem("acr_analysis",JSON.stringify(analysisData));
+   localStorage.setItem("acr_analysis", JSON.stringify(analysisData));
    if(typeof Store !== "undefined") Store.set("acr_analysis", analysisData);
   }
  }catch(e){}
 }
 
-/* ---------- 6. ROLE SELECT ---------- */
+/* ---------- 7. ROLE SELECT ---------- */
 const sel=document.getElementById("roleSelect");
-sel.innerHTML=Object.keys(ROLES).map(n=>`<option ${n===role?"selected":""}>${n}</option>`).join("");
+function populateSelect(){
+ const names = Object.keys(ROLES);
+ if (role && !ROLES[role]) names.unshift(role);
+ sel.innerHTML = names.map(n=>`<option ${n===role?"selected":""}>${n}</option>`).join("");
+}
+populateSelect();
 sel.onchange=()=>{role=sel.value;render()};
 render();
 </script>
