@@ -191,8 +191,14 @@ function goNext() {
     return;
   }
   localStorage.setItem("userSkills", JSON.stringify(skills));
+  if (typeof Store !== "undefined") {
+    Store.set("userSkills", skills);
+  }
   if (cvFile) {
     localStorage.setItem("cvFileName", cvFile.name);
+    if (typeof Store !== "undefined") {
+      Store.set("cvFileName", cvFile.name);
+    }
   } else {
     localStorage.removeItem("cvFileName");
   }
@@ -202,4 +208,11 @@ function goNext() {
 showQuick();
 showSkills();
 </script>
+
+<!-- Firebase App, Auth & Firestore (Compat SDK) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="firestore-service.js"></script>
 </body></html>
