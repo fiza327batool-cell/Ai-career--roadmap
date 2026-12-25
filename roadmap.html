@@ -154,4 +154,10 @@ function render(){
 }
 document.getElementById("resetBtn").onclick=()=>{if(confirm("Reset all progress?")){done={};save();render()}};
 render();
-</script></body></html>
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="sync.js"></script>
+</body></html>
