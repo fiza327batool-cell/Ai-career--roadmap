@@ -7,7 +7,7 @@ function renderProgress(data, done) {
   } else {
     banner.style.display = "block";
     banner.textContent = "No roadmap yet. Add your skills and run the analysis first.";
-    data = { role: "Not chosen", score: 0, matched: [], gaps: [] };
+    data = { role: "Not chosen", score: 0, matched: [], gaps: [], projects: [] };
   }
 
   var groups = [
@@ -26,9 +26,12 @@ function renderProgress(data, done) {
   });
 
   if (data.role != "Not chosen") {
-    ["proj0", "proj1", "proj2", "cv", "apply"].forEach(function (n) {
-      groups[3].tasks.push({ id: data.role + ":" + n, weeks: n == "cv" ? 1 : 2 });
-    });
+    var projCount = (Array.isArray(data.projects) && data.projects.length) ? data.projects.length : 3;
+    for (var p = 0; p < projCount; p++) {
+      groups[3].tasks.push({ id: data.role + ":proj" + p, weeks: 2 });
+    }
+    groups[3].tasks.push({ id: data.role + ":cv", weeks: 1 });
+    groups[3].tasks.push({ id: data.role + ":apply", weeks: 2 });
   }
 
   var total = 0, finished = 0, weeksLeft = 0, donePhases = 0, foundCurrent = false;
