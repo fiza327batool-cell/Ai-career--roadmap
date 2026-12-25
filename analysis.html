@@ -180,8 +180,15 @@ function render(){
  save(r);
 }
 function save(r){
- try{localStorage.setItem("acr_role",JSON.stringify(role));
- if(r)localStorage.setItem("acr_analysis",JSON.stringify({role,score:r.score,matched:r.matched.map(m=>m[0]),gaps:r.gaps.map(g=>({skill:g[0],weight:g[1]}))}))}catch(e){}
+ try{
+  const analysisData = r ? {role,score:r.score,matched:r.matched.map(m=>m[0]),gaps:r.gaps.map(g=>({skill:g[0],weight:g[1]}))} : null;
+  localStorage.setItem("acr_role",JSON.stringify(role));
+  if(typeof Store !== "undefined") Store.set("acr_role", role);
+  if(analysisData){
+   localStorage.setItem("acr_analysis",JSON.stringify(analysisData));
+   if(typeof Store !== "undefined") Store.set("acr_analysis", analysisData);
+  }
+ }catch(e){}
 }
 
 /* ---------- 6. ROLE SELECT ---------- */
@@ -189,4 +196,12 @@ const sel=document.getElementById("roleSelect");
 sel.innerHTML=Object.keys(ROLES).map(n=>`<option ${n===role?"selected":""}>${n}</option>`).join("");
 sel.onchange=()=>{role=sel.value;render()};
 render();
-</script></body></html>
+</script>
+
+<!-- Firebase App, Auth & Firestore (Compat SDK) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="firestore-service.js"></script>
+</body></html>
