@@ -18,6 +18,7 @@
 <a class="font-label-md text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs" href="index.html">Home</a>
 <a class="font-label-md text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs" href="explore.html">Explore Careers</a>
 <a class="font-label-md text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs" href="index.html#how-it-works">How It Works</a>
+<a class="font-label-md text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs" href="progress.html">My Progress</a>
 <a class="font-label-md text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs" href="login.html">Login</a></nav>
 <div class="flex items-center gap-space-md">
 <a href="explore.html" class="hidden sm:inline-flex font-label-md text-on-primary bg-gradient-to-r from-primary via-primary-container to-tertiary px-space-lg py-space-sm rounded-full shadow-[0_8px_24px_-4px_rgba(99,102,241,0.35)] hover:-translate-y-0.5 transition-all">Get Started →</a>
@@ -52,12 +53,13 @@
 
 <div class="flex flex-wrap items-center justify-center gap-4 mt-12">
 <a href="analysis.html" class="inline-flex items-center px-7 py-3.5 rounded-full bg-surface-container-lowest border border-outline-variant/40 font-label-md hover:bg-surface-container transition-all">← Back to Analysis</a>
-<button id="resetBtn" class="inline-flex items-center px-7 py-3.5 rounded-full bg-surface-container-lowest border border-outline-variant/40 font-label-md hover:bg-surface-container transition-all">Reset Progress</button></div>
+<button id="resetBtn" class="inline-flex items-center px-7 py-3.5 rounded-full bg-surface-container-lowest border border-outline-variant/40 font-label-md hover:bg-surface-container transition-all">Reset Progress</button>
+<a href="progress.html" class="inline-flex items-center px-7 py-3.5 rounded-full bg-gradient-to-r from-primary via-primary-container to-tertiary text-on-primary font-label-md shadow-[0_8px_24px_-4px_rgba(99,102,241,0.35)] hover:-translate-y-0.5 transition-all">View My Progress →</a></div>
 </section></main>
 
 <footer class="w-full bg-surface-container-lowest mt-auto"><div class="max-w-[1280px] mx-auto px-margin md:px-margin-desktop py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-lg">
 <div class="text-center md:text-left"><span class="font-headline-sm">AI Career Roadmap</span><p class="font-body-sm text-on-surface-variant">Autonomous Career Intelligence</p></div>
-<nav class="flex flex-wrap justify-center gap-space-lg font-label-sm text-on-surface-variant"><a href="explore.html">Explore Careers</a><a href="index.html#how-it-works">How It Works</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Status</a></nav>
+<nav class="flex flex-wrap justify-center gap-space-lg font-label-sm text-on-surface-variant"><a href="explore.html">Explore Careers</a><a href="index.html#how-it-works">How It Works</a><a href="progress.html">My Progress</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Status</a></nav>
 <div class="font-body-sm text-on-surface-variant">© 2025 AI Career Roadmap Inc. All rights reserved.</div></div></footer>
 
 <script>
@@ -101,6 +103,7 @@ const save=()=>{
  try{
   localStorage.setItem("acr_progress",JSON.stringify(done));
   if(typeof Store !== "undefined") Store.set("acr_progress", done);
+  if(typeof syncToCloud === "function") syncToCloud("acr_progress", done);
  }catch(e){}
 };
 
