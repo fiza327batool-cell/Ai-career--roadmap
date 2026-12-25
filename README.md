@@ -1,37 +1,26 @@
 # AI Career Roadmap
 
-AI Career Roadmap is a cloud-synced, web-based application that helps users identify skill gaps, explore career paths, and follow a personalized, step-by-step learning roadmap to reach their career goals.
+An intelligent, dynamic web application that helps users choose any career (built-in or custom, tech or non-tech), analyze their skill gaps using AI, follow a phased learning roadmap, and track their progress in real time.
 
 ## Features
 
-- **Cloud-Synced User Profiles & Progress** — Powered by Firebase Authentication and Cloud Firestore so user profiles (`email`, `name`) and roadmap progress (`acr_progress`) sync across devices in real time.
-- **Interactive Career Exploration** — Browse career paths (`explore.html`) with role details, categories, and quick selection. *(Expanding to AI-powered custom career search so users can generate roadmaps for any role — tech or non-tech.)*
-- **Skill Gap Analysis** — Compares a user's current skills against target role requirements (`skills.html` → `analysis.html`) with weighted priorities (`Critical`, `Important`, `Nice to have`).
-- **Phased Learning Roadmap** — Structured roadmap (`roadmap.html`) organized into *Foundations*, *Core Skills*, *Level Up*, and *Projects & Job-Ready* phases with curated learning links, interactive task checklists, and estimated timelines.
-- **Live Progress Dashboard** — Real-time dashboard (`progress.html`) tracking overall completion percentage, skills acquired, completed phases, active roadmap summary, skill breakdown tabs (*Acquired*, *Learning*, *Remaining*), and achievements.
-- **Consistent Navigation** — Unified header and footer navigation across core pages with direct access to **My Progress** from both the navbar and the roadmap view.
-
-## Tech Stack
-
-- **Frontend:** HTML5, CSS3, Tailwind CSS (CDN), Vanilla JavaScript
-- **Backend / Cloud:** Firebase v10.12.2 (Compat SDK) — Authentication & Cloud Firestore
-- **AI Integration *(in progress)*:** PHP proxy (`ai.php`) connecting to the Gemini API for dynamic, real-time skill gap analysis and custom roadmaps
-- **Local Server:** XAMPP (Apache / PHP)
+- **Dynamic AI Career Search (`explore.html`):** Choose from built-in careers or type any custom role (e.g., *Mobile App Developer*, *Electrical Engineer*, *Security Analyst*). Custom searches are saved in `localStorage` and automatically grouped into matching categories (`Engineering`, `Analytics`, `Intelligence`, `Design`, `Architecture`, `Security`).
+- **AI-Powered Skill Gap Analysis (`analysis.html` + `ai.php`):** Uses a secure PHP backend proxy to the Google Gemini API (with automatic model fallbacks and a 503 high-demand fallback handler) to generate match scores, matched skills, prioritized skill gaps (`Critical`, `Important`, `Nice to have`), and practical projects.
+- **Interactive Phased Roadmap (`roadmap.html`):** Organizes skill gaps and AI-generated projects into clear phases (*Foundations*, *Core Skills*, *Level Up*, *Projects & Job-Ready*) with curated learning links and task checkboxes.
+- **Progress Tracking & Cloud Sync (`progress.html` + `progress-data.js`):** Tracks overall completion percentage, skills acquired, phases completed, remaining weeks, and earned badges, synced between `localStorage` and Firebase Firestore.
 
 ## Project Structure
 
 ```text
 Ai-career--roadmap/
-├── index.html              # Landing page
-├── login.html              # User authentication
-├── explore.html            # Career selection
-├── skills.html             # User skills input
-├── analysis.html           # Skill gap analysis
-├── roadmap.html            # Interactive phased roadmap with task tracking
-├── progress.html           # Live cloud-synced progress dashboard
-├── progress-data.js        # Hydrates progress.html from Firestore/local state
-├── state.js                # Shared client state helper
-├── firebase-config.js      # Firebase initialization
-├── firestore-service.js    # Real-time Firestore read/write sync hooks
-├── ai.php                  # Local Gemini API proxy (gitignored — keep API key private)
-└── README.md
+├── index.html             # Landing page
+├── explore.html           # Step 1: Career selection, custom AI search & auto-categorization
+├── skills.html            # Step 2: Current skills input
+├── analysis.html          # Step 3: Skill match & AI-powered gap analysis
+├── roadmap.html           # Step 4: Phased learning roadmap & projects
+├── progress.html          # Learning progress dashboard
+├── progress-data.js       # Dynamic progress calculation & cloud sync
+├── state.js               # Shared client-side state helper
+├── ai.php                 # Backend proxy to Gemini API (gitignored for security)
+├── firebase-config.js     # Firebase initialization
+└── firestore-service.js   # Firestore read/write helpers
