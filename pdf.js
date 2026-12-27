@@ -10,3 +10,11 @@ pdfButton.onclick = function () {
   window.print();
 };
 document.getElementById("resetBtn").parentElement.appendChild(pdfButton);
+
+var certButton = document.createElement("button");
+certButton.textContent = "My Certificate";
+certButton.className = pdfButton.className;
+certButton.onclick = function () {
+  window.location.href = "certificate.html";
+};
+pdfButton.parentElement.appendChild(certButton);
