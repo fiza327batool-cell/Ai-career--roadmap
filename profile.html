@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script src="theme.js"></script><script src="theme.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Profile - AI Career Roadmap</title>
@@ -50,6 +50,11 @@
     <p>Target role: <b id="role">-</b></p>
     <p>Skills: <span id="skills">-</span></p>
     <p>Roadmap progress: <b id="progress">0%</b></p>
+  </div>
+
+  <div class="card">
+    <h2 class="text-xl font-bold mb-3">My certificates</h2>
+    <div id="gallery" class="grid sm:grid-cols-3 gap-3"></div>
   </div>
 
   <div class="text-center">
@@ -149,6 +154,25 @@ firebase.auth().onAuthStateChanged(function (user) {
     });
   };
 });
+
+var earned = JSON.parse(localStorage.getItem("certificates")) || [];
+if (analysis && document.getElementById("progress").textContent == "100%" && !earned.some(function (x) { return x.role == analysis.role; })) {
+  earned.push({ role: analysis.role, date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) });
+  localStorage.setItem("certificates", JSON.stringify(earned));
+}
+
+earned.forEach(function (x) {
+  var card = document.createElement("a");
+  card.href = "certificate.html?role=" + encodeURIComponent(x.role);
+  card.className = "block text-center border rounded-2xl p-4";
+  card.innerHTML = '<div class="text-4xl">🏆</div><b></b><p class="text-sm text-gray-500"></p>';
+  card.querySelector("b").textContent = x.role;
+  card.querySelector("p").textContent = x.date;
+  document.getElementById("gallery").appendChild(card);
+});
+if (earned.length == 0) {
+  show("gallery", "Finish a roadmap to earn your first certificate.");
+}
 </script>
 </body>
 </html>
