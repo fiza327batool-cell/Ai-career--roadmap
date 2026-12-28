@@ -148,7 +148,7 @@ firebase.auth().onAuthStateChanged(function (user) {
 
   document.getElementById("reset").onclick = function () {
     firebase.auth().sendPasswordResetEmail(user.email).then(function () {
-      alert("Reset email sent to " + user.email);
+      alert("Reset link sent to " + user.email + ". Check your inbox and spam folder.");
     }).catch(function (error) {
       alert(error.message);
     });
@@ -165,7 +165,7 @@ earned.forEach(function (x) {
   var card = document.createElement("a");
   card.href = "certificate.html?role=" + encodeURIComponent(x.role);
   card.className = "block text-center border rounded-2xl p-4";
-  card.innerHTML = '<div class="text-4xl">🏆</div><b></b><p class="text-sm text-gray-500"></p>';
+  card.innerHTML = '<div class="trophy text-4xl">🏆</div><b></b><p class="text-sm text-gray-500"></p>';
   card.querySelector("b").textContent = x.role;
   card.querySelector("p").textContent = x.date;
   document.getElementById("gallery").appendChild(card);
