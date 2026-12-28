@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile - AI Career Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: #faf8ff; color: #131b2e; }
+  .card { background: white; border: 1px solid #e2e7ff; border-radius: 24px; padding: 24px; }
+  .btn { background: #4648d4; color: white; padding: 10px 22px; border-radius: 99px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="bg-white shadow-sm">
+  <div class="max-w-3xl mx-auto px-5 py-5 flex flex-wrap justify-between gap-3">
+    <a href="index.html" class="font-extrabold text-xl">AI Career Roadmap</a>
+    <nav class="flex gap-5 text-sm font-semibold">
+      <a href="explore.html">Explore</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="progress.html">Progress</a>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-5 py-10 space-y-6">
+  <div class="card text-center">
+    <div id="letter" class="w-20 h-20 mx-auto rounded-full bg-indigo-600 text-white text-3xl font-bold flex items-center justify-center">?</div>
+    <img id="pic" alt="Profile photo" class="hidden w-20 h-20 mx-auto rounded-full object-cover">
+    <h1 id="name" class="text-3xl font-extrabold mt-3">Loading...</h1>
+    <p id="email" class="text-gray-500"></p>
+    <div class="mt-3 flex justify-center gap-4 text-sm font-semibold">
+      <label class="text-indigo-600 cursor-pointer">Change photo<input id="photo" type="file" accept="image/*" class="hidden"></label>
+      <button id="removePhoto" class="text-red-600">Remove photo</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="text-xl font-bold mb-3">Edit name</h2>
+    <div class="flex flex-wrap gap-3">
+      <input id="newName" class="flex-1 border rounded-full px-4 py-2" placeholder="Your name">
+      <button id="saveName" class="btn">Save</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="text-xl font-bold mb-3">My career</h2>
+    <p>Target role: <b id="role">-</b></p>
+    <p>Skills: <span id="skills">-</span></p>
+    <p>Roadmap progress: <b id="progress">0%</b></p>
+  </div>
+
+  <div class="text-center">
+    <button id="reset" class="btn">Send password reset email</button>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="sync.js"></script>
+<script>
+function show(id, text) {
+  document.getElementById(id).textContent = text;
+}
+
+function showName(user) {
+  var name = user.displayName || "No name yet";
+  show("name", name);
+  show("letter", name.charAt(0).toUpperCase());
+}
+
+var skills = JSON.parse(localStorage.getItem("userSkills")) || [];
+var analysis = JSON.parse(localStorage.getItem("acr_analysis"));
+var done = JSON.parse(localStorage.getItem("acr_progress")) || {};
+
+show("role", localStorage.getItem("selectedRole") || "Not chosen");
+show("skills", skills.join(", ") || "None added");
+
+if (analysis) {
+  var ids = analysis.gaps.map(function (g) { return g.skill; });
+  ids = ids.concat(["proj0", "proj1", "proj2", "cv", "apply"]);
+  var count = ids.filter(function (i) { return done[analysis.role + ":" + i]; }).length;
+  show("progress", Math.round(count / ids.length * 100) + "%");
+}
+
+function showPhoto() {
+  var saved = localStorage.getItem("profilePic");
+  var pic = document.getElementById("pic");
+  pic.classList.toggle("hidden", !saved);
+  document.getElementById("letter").classList.toggle("hidden", !!saved);
+  document.getElementById("removePhoto").classList.toggle("hidden", !saved);
+  if (saved) pic.src = saved;
+}
+
+// crop to a small square so it is light enough to save in the database
+document.getElementById("photo").onchange = function () {
+  var file = this.files[0];
+  if (!file) return;
+  var img = new Image();
+  img.onload = function () {
+    var canvas = document.createElement("canvas");
+    canvas.width = 200;
+    canvas.height = 200;
+    var side = Math.min(img.width, img.height);
+    canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 200, 200);
+    localStorage.setItem("profilePic", canvas.toDataURL("image/jpeg", 0.8));
+    showPhoto();
+  };
+  img.onerror = function () {
+    alert("Please choose a picture file.");
+  };
+  img.src = URL.createObjectURL(file);
+};
+
+document.getElementById("removePhoto").onclick = function () {
+  localStorage.removeItem("profilePic");
+  showPhoto();
+};
+
+showPhoto();
+
+firebase.auth().onAuthStateChanged(function (user) {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+  showName(user);
+  show("email", user.email);
+
+  document.getElementById("saveName").onclick = function () {
+    var name = document.getElementById("newName").value.trim();
+    if (name == "") return;
+    user.updateProfile({ displayName: name }).then(function () {
+      showName(user);
+    }).catch(function (error) {
+      alert(error.message);
+    });
+  };
+
+  document.getElementById("reset").onclick = function () {
+    firebase.auth().sendPasswordResetEmail(user.email).then(function () {
+      alert("Reset email sent to " + user.email);
+    }).catch(function (error) {
+      alert(error.message);
+    });
+  };
+});
+</script>
+</body>
+</html>
