@@ -1,4 +1,4 @@
-var keys = ["userSkills", "selectedRole", "acr_role", "acr_analysis", "acr_progress", "profilePic"];
+var keys = ["userSkills", "selectedRole", "acr_role", "acr_analysis", "acr_progress", "profilePic", "certificates"];
 var lastSaved = "";
 var saveNow = function () { return Promise.resolve(); };
 
@@ -121,6 +121,7 @@ firebase.auth().onAuthStateChanged(function (user) {
   addItem(panel, "View your profile", function () { location.href = "profile.html"; });
   addItem(panel, "My roadmap", function () { location.href = "roadmap.html"; });
   addItem(panel, "My progress", function () { location.href = "progress.html"; });
+  addItem(panel, "My certificates", function () { location.href = "profile.html#certCard"; });
   var theme = addItem(panel, "", function () {
     var dark = document.documentElement.classList.toggle("dark-mode");
     localStorage.setItem("theme", dark ? "dark" : "light");
