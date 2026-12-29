@@ -19,9 +19,129 @@
 <a class="font-label-md text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs" href="explore.html">Explore Careers</a>
 <a aria-current="page" class="px-space-sm py-space-xs rounded-DEFAULT bg-surface-container text-primary font-label-md" href="how-it-works.html">How It Works</a>
 <a class="font-label-md text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs" href="login.html">Login</a></nav>
-<div class="flex items-center gap-space-md">
-<a href="explore.html" class="hidden sm:inline-flex font-label-md text-on-primary bg-gradient-to-r from-primary via-primary-container to-tertiary px-space-lg py-space-sm rounded-full shadow-[0_8px_24px_-4px_rgba(99,102,241,0.35)] hover:-translate-y-0.5 transition-all">Get Started →</a>
-<span class="w-8 h-8 rounded-full bg-primary-fixed text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">person</span></span></div>
+<!-- ACCOUNT SECTION -->
+<div class="relative flex items-center gap-3" id="accountWrapper">
+
+    <!-- Get Started Button -->
+    <button
+        id="accountBtn"
+        type="button"
+        class="hidden sm:inline-flex items-center justify-center font-label-md text-label-md text-on-primary bg-gradient-to-r from-primary via-primary-container to-tertiary px-space-lg py-space-sm rounded-full shadow-[0_8px_24px_-4px_rgba(99,102,241,0.35)] hover:shadow-lg hover:-translate-y-0.5 transition-all">
+
+        Get Started →
+    </button>
+
+    <!-- Profile Icon -->
+    <button
+        id="profileBtn"
+        type="button"
+        class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary hover:bg-primary-fixed transition-all">
+
+        <span class="material-symbols-outlined">person</span>
+
+    </button>
+
+
+    <!-- ACCOUNT DROPDOWN -->
+    <div
+        id="accountDropdown"
+        class="hidden absolute right-0 top-14 w-72 bg-white rounded-2xl shadow-2xl border border-outline-variant/30 p-5 z-[100]">
+
+        <!-- LOGGED OUT SECTION -->
+        <div id="loggedOutSection">
+
+            <h3 class="text-lg font-bold text-on-surface">
+                Welcome Back!
+            </h3>
+
+            <p class="text-sm text-on-surface-variant mt-1 mb-5">
+                Login to access your personalized AI career roadmap.
+            </p>
+
+            <a
+                href="login.html"
+                class="block text-center bg-primary text-white py-3 rounded-full font-semibold hover:bg-tertiary transition-all">
+
+                Login to Your Account
+            </a>
+
+            <p class="text-sm text-center mt-4 text-on-surface-variant">
+                New here?
+
+                <a href="signup.html" class="text-primary font-bold">
+                    Create Account
+                </a>
+            </p>
+
+        </div>
+
+
+        <!-- LOGGED IN SECTION -->
+        <div id="loggedInSection" class="hidden">
+
+            <div class="flex items-center gap-3 pb-4 border-b">
+
+                <div class="w-11 h-11 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+
+                    <span class="material-symbols-outlined">
+                        person
+                    </span>
+
+                </div>
+
+                <div class="min-w-0">
+
+                    <h3 id="userName"
+                        class="font-bold text-on-surface truncate">
+                    </h3>
+
+                    <p id="userEmail"
+                       class="text-xs text-on-surface-variant truncate">
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="py-4">
+
+                <p class="text-xs uppercase tracking-wider text-on-surface-variant mb-2">
+                    Your Account
+                </p>
+
+                <a href="explore.html"
+                   class="flex items-center gap-2 p-2 rounded-lg hover:bg-surface-container text-sm">
+
+                    <span class="material-symbols-outlined text-primary">
+                        explore
+                    </span>
+
+                    Explore Careers
+
+                </a>
+
+            </div>
+
+
+            <button
+                id="logoutBtn"
+                type="button"
+                class="w-full flex items-center justify-center gap-2 bg-red-50 text-red-600 py-3 rounded-xl font-semibold hover:bg-red-100 transition-all">
+
+                <span class="material-symbols-outlined">
+                    logout
+                </span>
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
 </div></header>
 
 <main class="w-full pt-20 flex-grow bg-background relative overflow-hidden">
@@ -65,6 +185,119 @@
 
 <footer class="w-full bg-surface-container-lowest mt-auto"><div class="max-w-[1280px] mx-auto px-margin md:px-margin-desktop py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-lg">
 <div class="text-center md:text-left"><span class="font-headline-sm">AI Career Roadmap</span><p class="text-sm text-on-surface-variant">Autonomous Career Intelligence</p></div>
-<nav class="flex flex-wrap justify-center gap-space-lg font-label-sm text-on-surface-variant"><a href="explore.html">Explore Careers</a><a href="how-it-works.html">How It Works</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Status</a></nav>
 <div class="text-sm text-on-surface-variant">© 2025 AI Career Roadmap Inc. All rights reserved.</div></div></footer>
+<script src="back-to-top.js"></script>
+<!-- FIREBASE AUTHENTICATION -->
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const accountBtn = document.getElementById("accountBtn");
+
+    const profileBtn = document.getElementById("profileBtn");
+
+    const dropdown = document.getElementById("accountDropdown");
+
+    const loggedOut = document.getElementById("loggedOutSection");
+
+    const loggedIn = document.getElementById("loggedInSection");
+
+    const userName = document.getElementById("userName");
+
+    const userEmail = document.getElementById("userEmail");
+
+    const logoutBtn = document.getElementById("logoutBtn");
+
+
+    // OPEN / CLOSE DROPDOWN
+
+    function toggleDropdown() {
+
+        dropdown.classList.toggle("hidden");
+
+    }
+
+
+    accountBtn.addEventListener("click", toggleDropdown);
+
+    profileBtn.addEventListener("click", toggleDropdown);
+
+
+    // CLOSE WHEN CLICKING OUTSIDE
+
+    document.addEventListener("click", function (event) {
+
+        if (!document.getElementById("accountWrapper").contains(event.target)) {
+
+            dropdown.classList.add("hidden");
+
+        }
+
+    });
+
+
+    // CHECK FIREBASE LOGIN STATUS
+
+    firebase.auth().onAuthStateChanged(function (user) {
+
+        if (user) {
+
+            // USER IS LOGGED IN
+
+            loggedOut.classList.add("hidden");
+
+            loggedIn.classList.remove("hidden");
+
+
+            userName.textContent = user.displayName || "Welcome User";
+
+            userEmail.textContent = user.email || "";
+
+
+        } else {
+
+            // USER IS NOT LOGGED IN
+
+            loggedIn.classList.add("hidden");
+
+            loggedOut.classList.remove("hidden");
+
+        }
+
+    });
+
+
+    // LOGOUT FUNCTION
+
+    logoutBtn.addEventListener("click", async function () {
+
+        try {
+
+            await firebase.auth().signOut();
+
+            dropdown.classList.add("hidden");
+
+            alert("You have been logged out successfully!");
+
+        } catch (error) {
+
+            console.error("Logout Error:", error);
+
+            alert("Logout failed. Please try again.");
+
+        }
+
+    });
+
+});
+
+</script>
 </body></html>
