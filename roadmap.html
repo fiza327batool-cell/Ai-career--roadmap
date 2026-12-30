@@ -99,6 +99,9 @@ document.getElementById("demoNote").classList.toggle("hidden",!demo);
 let done=get("acr_progress",{});
 const save=()=>{try{localStorage.setItem("acr_progress",JSON.stringify(done))}catch(e){}};
 
+// general project ideas for jobs found through ESCO
+if(!PROJECTS[A.role])PROJECTS[A.role]=["Practise your new skills in a real or practice setting","Get feedback from someone working as a "+A.role,"Keep a short record of work that shows these skills"];
+
 /* ---------- BUILD PHASES ---------- */
 const skillTask=g=>({id:A.role+":"+g.skill,title:"Learn "+g.skill,weeks:weeksFor(g.weight),sev:sevOf(g.weight),res:resFor(g.skill)});
 const projTasks=(PROJECTS[A.role]||[]).map((p,i)=>({id:A.role+":proj"+i,title:p,weeks:2,proj:true,res:[]}));
