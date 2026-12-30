@@ -36,13 +36,13 @@
 <span class="px-3 py-1 rounded-full bg-surface-container text-primary font-label-telemetry text-label-telemetry uppercase tracking-widest border border-outline-variant/30">Step 3</span>
 <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg">Your Skill Analysis</h1>
 <p class="font-body-md text-on-surface-variant max-w-xl">Here is how your skills compare with the role you picked, what is missing, and which other roles fit you best.</p>
-<div class="pt-2 w-full max-w-xs text-left">
+<div class="hidden">
 <label class="font-label-telemetry text-label-telemetry uppercase text-on-surface-variant" for="roleSelect">Analysing for role</label>
 <select id="roleSelect" class="mt-1 w-full rounded-full bg-surface-container-lowest border border-outline-variant/40 px-5 py-3 font-label-md focus:outline-none focus:ring-2 focus:ring-primary"></select>
 </div></div>
 
 <div id="noSkills" class="hidden max-w-xl mx-auto mb-8 p-4 rounded-2xl bg-amber-soft text-amber-ink font-label-sm text-center">
-No skills found, so you are seeing a demo profile. <a href="skills.html" class="underline font-semibold">Add your skills</a> for real results.</div>
+You have not added any skills yet. <a href="skills.html" class="underline font-semibold">Add your skills</a></div>
 
 <!-- Score + Matched -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
@@ -62,7 +62,7 @@ No skills found, so you are seeing a demo profile. <a href="skills.html" class="
 <p id="summary" class="mt-6 font-body-sm text-on-surface-variant"></p></div>
 
 <div class="lg:col-span-7 p-6 rounded-3xl bg-surface-container-lowest/80 backdrop-blur-md border border-outline-variant/40 shadow-sm">
-<div class="flex items-center justify-between mb-4"><h2 class="font-headline-sm">Skills You Already Have</h2><span class="font-label-telemetry text-label-telemetry uppercase text-primary">Matched</span></div>
+<div class="flex items-center justify-between mb-4"><h2 class="font-headline-sm">Skills You Already Have</h2><span class="font-label-telemetry text-label-telemetry uppercase text-primary" id="matchedLabel">Matched</span></div>
 <div id="matched" class="flex flex-wrap gap-2"></div>
 <div class="mt-6 pt-4 border-t border-surface-container">
 <h3 class="font-label-telemetry text-label-telemetry uppercase text-on-surface-variant mb-2">Your extra skills (not required for this role)</h3>
@@ -79,6 +79,11 @@ No skills found, so you are seeing a demo profile. <a href="skills.html" class="
 <span class="px-2 py-1 rounded bg-primary-fixed text-primary">Nice to have</span></div></div>
 <div id="gaps" class="space-y-4"></div></div>
 
+<!-- Actions -->
+<div class="flex flex-wrap items-center justify-center gap-4 mt-10">
+<a href="skills.html" class="inline-flex items-center px-7 py-3.5 rounded-full bg-surface-container-lowest border border-outline-variant/40 font-label-md hover:bg-surface-container transition-all">← Edit Skills</a>
+<a id="roadmapBtn" href="roadmap.html" class="inline-flex items-center px-7 py-3.5 rounded-full font-label-md text-on-primary bg-gradient-to-r from-secondary via-primary to-tertiary shadow-[0_12px_28px_-4px_rgba(70,72,212,0.4)] hover:-translate-y-0.5 transition-all">Build My Roadmap →</a></div>
+
 <!-- Related roles -->
 <div class="mt-12">
 <div class="flex flex-col items-center text-center space-y-2 mb-8">
@@ -86,12 +91,8 @@ No skills found, so you are seeing a demo profile. <a href="skills.html" class="
 <h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg">Roles That Fit Your Skills</h2>
 <p class="font-body-md text-on-surface-variant">Ranked by how well your current skills cover each role.</p></div>
 <div id="related" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter"></div></div>
-
 <!-- Actions -->
-<div class="flex flex-wrap items-center justify-center gap-4 mt-14">
-<a href="skills.html" class="inline-flex items-center px-7 py-3.5 rounded-full bg-surface-container-lowest border border-outline-variant/40 font-label-md hover:bg-surface-container transition-all">← Edit Skills</a>
-<a id="roadmapBtn" href="roadmap.html" class="inline-flex items-center px-7 py-3.5 rounded-full font-label-md text-on-primary bg-gradient-to-r from-secondary via-primary to-tertiary shadow-[0_12px_28px_-4px_rgba(70,72,212,0.4)] hover:-translate-y-0.5 transition-all">Build My Roadmap →</a></div>
-</section></main>
+
 
 <footer class="w-full bg-surface-container-lowest mt-auto"><div class="max-w-[1280px] mx-auto px-margin md:px-margin-desktop py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-lg">
 <div class="text-center md:text-left"><span class="font-headline-sm">AI Career Roadmap</span><p class="font-body-sm text-on-surface-variant">Autonomous Career Intelligence</p></div>
@@ -109,6 +110,9 @@ const ROLES = {
  "Cybersecurity Analyst":{cat:"Security",skills:[["Networking",5],["Linux",4],["Security Fundamentals",5],["SIEM",3],["Python",3],["Incident Response",4],["Cryptography",3],["Risk Assessment",3],["Git",1]]}
 };
 const ICONS={"Web Developer":"code","Data Analyst":"query_stats","AI Engineer":"psychology","UI/UX Designer":"draw","Software Engineer":"terminal","Cybersecurity Analyst":"shield"};
+
+var custom=JSON.parse(localStorage.getItem("customRoles"))||{};
+for(var k in custom){ROLES[k]=custom[k];ICONS[k]="work";}
 
 /* ---------- 2. NORMALISATION ---------- */
 const ALIAS={js:"javascript",ecmascript:"javascript",ts:"typescript",reactjs:"react",nodejs:"node.js",node:"node.js",py:"python",python3:"python",ml:"machine learning",dl:"deep learning",postgres:"sql",postgresql:"sql",mysql:"sql",html5:"html",css3:"css",ux:"user research",powerbi:"power bi",msexcel:"excel",github:"git",rest:"rest apis",restapi:"rest apis",api:"rest apis",dsa:"data structures",aws:"cloud",azure:"cloud",gcp:"cloud",torch:"pytorch",security:"security fundamentals",network:"networking",responsive:"responsive design"};
@@ -132,8 +136,8 @@ function load(k,fb){try{const v=JSON.parse(localStorage.getItem(k));return v??fb
 let userSkills=load("userSkills",[]);
 let role=localStorage.getItem("selectedRole");
 const demo=!userSkills.length;
-if(demo)userSkills=["Python","JavaScript","HTML","CSS","SQL","Git"];
-if(!ROLES[role])role="Data Analyst";
+// no chosen job: go and pick one instead of guessing
+if(!ROLES[role]){location.replace("explore.html");role="Data Analyst";}
 document.getElementById("noSkills").classList.toggle("hidden",!demo);
 
 /* ---------- 5. RENDER ---------- */
@@ -154,6 +158,7 @@ function render(){
   :`You are at an early stage for ${role}. Start with ${top.join(" and ")}, the most important skills you are missing.`;
 
  document.getElementById("matched").innerHTML=r.matched.length?r.matched.map(([s])=>chip(`<span class="material-symbols-outlined text-[14px] align-middle mr-1">check_circle</span>${s}`,"bg-primary-fixed/60 text-primary")).join(""):`<p class="font-body-sm text-on-surface-variant">No matching skills yet. That is okay, the roadmap will start from the basics.</p>`;
+ document.getElementById("matchedLabel").style.display=r.matched.length?"":"none";
  const reqSet=new Set(r.req.map(([s])=>norm(s)));
  const extras=userSkills.filter(s=>!reqSet.has(norm(s)));
  document.getElementById("extra").innerHTML=extras.length?extras.map(s=>chip(s,"bg-surface-container text-on-surface-variant")).join(""):`<span class="font-body-sm text-on-surface-variant">None</span>`;
@@ -189,6 +194,7 @@ const sel=document.getElementById("roleSelect");
 sel.innerHTML=Object.keys(ROLES).map(n=>`<option ${n===role?"selected":""}>${n}</option>`).join("");
 sel.onchange=()=>{role=sel.value;render()};
 render();
+document.getElementById("related").parentElement.style.display="none";
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>

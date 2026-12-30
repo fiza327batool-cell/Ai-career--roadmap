@@ -381,10 +381,9 @@
               <input id="remember" type="checkbox" class="w-4 h-4 rounded accent-[#4648d4]">
               Remember me
             </label>
-
-            <a href="forgot-password.html" class="text-[11px] font-bold text-primary hover:text-tertiary">
-              Forgot password?
-            </a>
+      
+          <a href="forgot-password.html" style="color:#4648d4; font-weight:700; font-size:12px;">Forgot password?</a>
+            
 
           </div>
 
@@ -457,5 +456,15 @@
 <script src="firebase-config.js"></script>
 <script src="auth.js"></script>
 <script src="theme.js"></script>
+<script>
+  window.addEventListener("click", function (e) {
+    var el = e.target.closest("a, button");
+    if (el && el.textContent.trim() === "Forgot password?") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.location.href = "forgot-password.html";
+    }
+  }, true);
+</script>
 </body>
 </html>
