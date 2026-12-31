@@ -1,4 +1,4 @@
-var keys = ["userSkills", "selectedRole", "acr_role", "acr_analysis", "acr_progress", "profilePic", "certificates", "customRoles"];
+var keys = ["userSkills", "selectedRole", "acr_role", "acr_analysis", "acr_progress", "profilePic", "certificates", "customRoles", "watched"];
 var lastSaved = "";
 var saveNow = function () { return Promise.resolve(); };
 
