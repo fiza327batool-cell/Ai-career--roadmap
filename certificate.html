@@ -52,7 +52,7 @@ var finished = 0;
 
 if (analysis) {
   var ids = analysis.gaps.map(function (g) { return g.skill; });
-  ids = ids.concat(["proj0", "proj1", "proj2", "cv", "apply"]);
+  ids = ids.concat(["proj0", "cv", "apply"]);
   total = ids.length;
   finished = ids.filter(function (i) { return done[analysis.role + ":" + i]; }).length;
   complete = finished == total;
