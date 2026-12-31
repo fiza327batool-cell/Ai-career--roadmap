@@ -16,21 +16,18 @@ var groups = [
   { name: "Projects & Job-Ready", tasks: [] }
 ];
 
-data.gaps.forEach(function (g) {
-  var i = 2;
-  var weeks = g.weight >= 3 ? 2 : 1;
-  if (g.weight >= 5) { i = 0; weeks = 3; }
-  else if (g.weight == 4) { i = 1; }
-  groups[i].tasks.push({ id: data.role + ":" + g.skill, skill: g.skill, weeks: weeks });
+// same 9 skills as the roadmap page, 3 in each level
+data.gaps.slice().sort(function (a, b) { return b.weight - a.weight; }).slice(0, 9).forEach(function (g, n) {
+  groups[Math.floor(n / 3)].tasks.push({ id: data.role + ":" + g.skill, skill: g.skill });
 });
 
 if (data.role != "Not chosen") {
-  ["proj0", "proj1", "proj2", "cv", "apply"].forEach(function (n) {
-    groups[3].tasks.push({ id: data.role + ":" + n, weeks: n == "cv" ? 1 : 2 });
+  ["proj0", "cv", "apply"].forEach(function (n) {
+    groups[3].tasks.push({ id: data.role + ":" + n });
   });
 }
 
-var total = 0, finished = 0, weeksLeft = 0, donePhases = 0, foundCurrent = false;
+var total = 0, finished = 0, donePhases = 0, foundCurrent = false;
 var phases = [], acquired = [], learning = [], remaining = [], badges = [];
 
 data.matched.forEach(function (s) {
@@ -42,7 +39,6 @@ groups.forEach(function (p) {
   var count = 0;
   p.tasks.forEach(function (t) {
     if (done[t.id]) { count++; }
-    else { weeksLeft += t.weeks; }
   });
   total += p.tasks.length;
   finished += count;
@@ -88,7 +84,10 @@ document.getElementById("sumOverall").nextElementSibling.textContent = finished 
 
 var middle = document.getElementById("roadmapPct").parentElement;
 middle.previousElementSibling.children[1].textContent = data.score + "%";
-middle.nextElementSibling.children[1].textContent = weeksLeft + "w";
+var left = middle.nextElementSibling.children;
+left[0].textContent = "Tasks left";
+left[1].textContent = total - finished;
+if (left[2]) left[2].textContent = "to finish";
 
 // study time is not recorded, so hide the weekly chart
 document.getElementById("weeklyChart").parentElement.style.display = "none";

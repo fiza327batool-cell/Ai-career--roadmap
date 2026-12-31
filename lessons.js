@@ -1,6 +1,6 @@
 // AI study plan and video lessons for each skill on the roadmap
 var WORKER = "https://snowy-art-9c33roadmap-ai.aleezaybabar01.workers.dev/";
-var LEVELS = ["Basics", "Practice", "Intermediate", "Advanced"];
+var LEVELS = ["Basics", "Practice"]; // important skills get both, others only Basics
 var plans = JSON.parse(localStorage.getItem("aiSteps")) || {};
 var cache = JSON.parse(localStorage.getItem("videoCache")) || {};
 
@@ -13,12 +13,9 @@ css.textContent =
   ".ls-panel:empty{display:none}" +
   ".ls-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #eeedf6}" +
   ".ls-num{flex:none;width:24px;height:24px;border-radius:50%;background:#eaedff;color:#4648d4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}" +
-  ".ls-head{display:flex;justify-content:space-between;gap:12px;width:100%;padding:12px 0;border:0;border-bottom:1px solid #eeedf6;background:none;color:#131b2e;font-weight:600;cursor:pointer;text-align:left}" +
-  ".ls-head:disabled{color:#9a9aab;cursor:default}" +
-  ".ls-state{font-size:12px;font-weight:600;color:#4648d4}" +
-  ".ls-head:disabled .ls-state{color:#9a9aab}" +
   ".ls-video{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:10px 12px;margin:8px 0;border:1px solid #e2e1ef;border-radius:10px;background:#faf8ff;color:#131b2e;cursor:pointer;text-align:left}" +
   ".ls-video b{flex:none;color:#4648d4;font-size:12px}" +
+  ".ls-video:disabled{opacity:.5;cursor:default}" +
   ".ls-note{padding:10px 0;color:#65677c;font-size:12px}" +
   ".ls-note a{color:#4648d4;font-weight:600}" +
   "html.dark-mode iframe{filter:invert(1) hue-rotate(180deg)}";
@@ -77,13 +74,12 @@ async function showPlan(skill, job, panel) {
 function watched() {
   return JSON.parse(localStorage.getItem("watched")) || {};
 }
-function levelDone(skill, level) {
+function videoDone(skill, level) {
   var list = cache[skill + "|" + level];
-  var seen = watched();
-  return !!list && list.length > 0 && list.every(function (v) { return seen[skill + "|" + v.id]; });
+  return !!list && !!watched()[skill + "|" + list[0].id];
 }
-function skillDone(skill) {
-  return [1, 2, 3, 4].every(function (level) { return levelDone(skill, level); });
+function skillDone(skill, count) {
+  return videoDone(skill, 1) && (count < 2 || videoDone(skill, 2));
 }
 
 async function getVideos(skill, level) {
@@ -104,43 +100,31 @@ function clean(title) {
   return new DOMParser().parseFromString(title, "text/html").body.textContent;
 }
 
-function showLevels(skill, panel) {
+async function showVideos(skill, panel, count) {
+  panel.replaceChildren(make("p", "ls-note", "Loading videos..."));
+  try {
+    var videos = [];
+    for (var level = 1; level <= count; level++) {
+      videos.push((await getVideos(skill, level))[0]);
+    }
+  } catch (error) {
+    panel.replaceChildren(make("p", "ls-note", "Videos are not available right now. Please try later."));
+    return;
+  }
+  if (panel.dataset.open != "video") return;
   panel.replaceChildren();
-  var current = null;
 
-  LEVELS.forEach(function (name, i) {
-    var level = i + 1;
-    var done = levelDone(skill, level);
-    var open = level == 1 || levelDone(skill, level - 1);
-
-    var head = make("button", "ls-head");
-    head.append(make("span", "", "Step " + level + ": " + name), make("span", "ls-state", done ? "Done" : open ? "Open" : "Locked"));
-    head.disabled = !open;
-    var list = make("div");
-    panel.append(head, list);
-
-    head.onclick = async function () {
-      if (list.childElementCount) return list.replaceChildren();
-      list.replaceChildren(make("p", "ls-note", "Loading videos..."));
-      try {
-        var videos = await getVideos(skill, level);
-        list.replaceChildren();
-        videos.forEach(function (v) {
-          var row = make("button", "ls-video");
-          row.append(make("span", "", clean(v.title)), make("b", "", watched()[skill + "|" + v.id] ? "Done" : "Watch"));
-          row.onclick = function () {
-            playVideo(skill, v, function () { showLevels(skill, panel); });
-          };
-          list.appendChild(row);
-        });
-      } catch (error) {
-        list.replaceChildren(make("p", "ls-note", "Videos are not available right now. Please try later."));
-      }
+  videos.forEach(function (v, i) {
+    var open = i == 0 || videoDone(skill, i);
+    var row = make("button", "ls-video");
+    var state = videoDone(skill, i + 1) ? "Done" : open ? "Watch" : "Locked";
+    row.append(make("span", "", LEVELS[i] + ": " + clean(v.title)), make("b", "", state));
+    row.disabled = !open;
+    row.onclick = function () {
+      playVideo(skill, v, function () { showVideos(skill, panel, count); });
     };
-    if (open && !done && !current) current = head;
+    panel.appendChild(row);
   });
-
-  if (current) current.onclick();
 }
 
 // ---------- player ----------
@@ -157,10 +141,9 @@ async function playVideo(skill, video, onClose) {
   var btn = "padding:10px 22px;border-radius:10px;border:1px solid #666;background:#222;color:white;font-weight:600;cursor:pointer";
   screen.innerHTML =
     '<div style="position:relative;width:min(100%,calc((100vh - 140px) * 16 / 9));aspect-ratio:16/9">' +
-    '<div id="player"></div><div id="shield" style="position:absolute;inset:0;cursor:pointer"></div></div>' +
+    '<div id="player"></div></div>' +
     '<p id="watchNote">Loading...</p>' +
     '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">' +
-    '<button id="playBtn" style="' + btn + ';background:#4648d4;border-color:#4648d4">Play / Pause</button>' +
     '<button id="fullBtn" style="' + btn + '">Full screen</button>' +
     '<button id="closeBtn" style="' + btn + '">Close</button></div>';
   document.body.appendChild(screen);
@@ -177,7 +160,7 @@ async function playVideo(skill, video, onClose) {
   };
 
   var player, timer;
-  var furthest = 0;
+  var spent = 0; // seconds the video was really playing
   screen.querySelector("#closeBtn").onclick = function () {
     clearInterval(timer);
     if (document.fullscreenElement) document.exitFullscreen();
@@ -192,50 +175,33 @@ async function playVideo(skill, video, onClose) {
     videoId: video.id,
     width: "100%",
     height: "100%",
-    playerVars: { controls: 0, disablekb: 1, rel: 0, fs: 0, playsinline: 1 },
+    playerVars: { rel: 0, playsinline: 1 },
     events: {
       onReady: function () {
-        note.textContent = "Watch at least half to unlock the next step.";
-        var toggle = function () {
-          if (player.getPlayerState() == 1) player.pauseVideo();
-          else player.playVideo();
-        };
-        screen.querySelector("#playBtn").onclick = toggle;
-        screen.querySelector("#shield").onclick = toggle;
+        note.textContent = "Watch at least half to mark it done.";
         timer = setInterval(check, 500);
       },
       onError: function () {
         note.textContent = "This video cannot be played here.";
-        screen.querySelector("#shield").remove();
       }
     }
   });
 
   function check() {
-    var time = player.getCurrentTime();
     var length = player.getDuration();
     if (!length) return;
 
-    // jumping forward sends you back
-    if (time > furthest + 2) {
-      player.seekTo(furthest, true);
-      return;
-    }
-    if (time > furthest) furthest = time;
-    player.setPlaybackRate(1);
+    // count time only while playing (this runs every half second)
+    if (player.getPlayerState() == 1) spent += 0.5;
 
-    var percent = Math.min(100, Math.round(furthest / length * 100));
+    var percent = Math.min(100, Math.round(spent / length * 100));
     var seen = watched();
     var key = skill + "|" + video.id;
     if (percent >= 50 && !seen[key]) {
       seen[key] = true;
       localStorage.setItem("watched", JSON.stringify(seen));
     }
-    note.textContent = seen[key] ? "Done! You can close this video." : "Watched " + percent + "% (need 50%)";
-
-    // hide the suggestions that show at the end
-    var frame = screen.querySelector("iframe");
-    frame.style.visibility = player.getPlayerState() == 0 ? "hidden" : "visible";
+    note.textContent = seen[key] ? "Done! You can close this video." : "Time watched " + percent + "% (need 50%)";
   }
 }
 
@@ -265,7 +231,7 @@ function addLessons() {
       if (close) return;
       tab.classList.add("on");
       if (name == "plan") showPlan(skill, document.getElementById("roleName").textContent, panel);
-      else showLevels(skill, panel);
+      else showVideos(skill, panel, Number(tick.dataset.videos));
     }
     planTab.onclick = function () { open("plan", planTab); };
     videoTab.onclick = function () { open("video", videoTab); };
@@ -280,9 +246,9 @@ document.getElementById("phases").addEventListener("click", function (e) {
   var tick = e.target.closest(".tog");
   if (!tick || tick.classList.contains("bg-primary")) return;
   var skill = skillOf(tick);
-  if (skill && !skillDone(skill)) {
+  if (skill && !skillDone(skill, Number(tick.dataset.videos))) {
     e.stopPropagation();
-    alert("Watch at least half of every video in all 4 steps before ticking this skill.");
+    alert("Watch at least half of each video before ticking this skill.");
   }
 }, true);
 
