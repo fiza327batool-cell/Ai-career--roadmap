@@ -57,3 +57,60 @@ document.addEventListener("DOMContentLoaded", function () {
   document.body.classList.add("has-bar");
   style.textContent += " #backBar button { background: linear-gradient(105deg,#0058be,#4648d4 55%,#6b38d4) !important; color: #fff !important; border: 0 !important; }";
 });
+// Button theme + profile menu
+(function () {
+  if (window.__uiAdded) return;
+  window.__uiAdded = true;
+
+  function start() {
+    var style = document.createElement("style");
+    style.textContent =
+      "html body .ui-btn{display:inline-flex!important;align-items:center;gap:6px;font-size:13px!important;font-weight:600!important;padding:8px 16px!important;border-radius:99px!important;border:1px solid #b9b9f0!important;background:#f2f3ff!important;background-image:none!important;color:#4648d4!important;box-shadow:none!important;text-decoration:none!important;cursor:pointer}" +
+      "html body .ui-btn *{color:#4648d4!important}" +
+      "html body .ui-btn:hover{background:#e1e0ff!important}" +
+      "#uiMenu{position:fixed;top:72px;right:16px;z-index:999;min-width:200px;background:#f2f0ff;border:1px solid #d6d4f0;border-radius:16px;box-shadow:0 12px 30px rgba(19,27,46,.18);padding:8px}" +
+      "#uiMenu a{display:block;padding:12px 16px;color:#2d2f6b;font-weight:600;text-decoration:none;border-radius:10px}" +
+      "#uiMenu a:hover{background:#e1e0ff}";
+    document.head.appendChild(style);
+
+    function theme() {
+      document.querySelectorAll("a,button").forEach(function (b) {
+        if (!/Search tutorials|Find a roadmap|Watch on YouTube|Search on Google|Show AI (steps|roadmap)/i.test(b.textContent)) return;
+        if (!b.classList.contains("ui-btn")) b.classList.add("ui-btn");
+        var walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), node;
+        while ((node = walker.nextNode())) {
+          var clean = node.nodeValue.replace(/[\u2728\u25B6]\uFE0F?\s*|\uD83D\uDD0D\s*/g, "");
+          if (clean !== node.nodeValue) node.nodeValue = clean;
+        }
+      });
+    }
+    new MutationObserver(theme).observe(document.body, { childList: true, subtree: true, characterData: true });
+    theme();
+
+    // profile icon opens the menu
+    document.querySelectorAll("header .material-symbols-outlined, nav .material-symbols-outlined").forEach(function (icon) {
+      if (icon.textContent.trim() === "person") {
+        icon.parentElement.setAttribute("data-profile", "");
+        icon.parentElement.style.cursor = "pointer";
+      }
+    });
+    document.addEventListener("click", function (e) {
+      var open = document.getElementById("uiMenu");
+      if (open) open.remove();
+      if (open || !e.target.closest("[data-profile]")) return;
+      e.preventDefault();
+      var menu = document.createElement("div");
+      menu.id = "uiMenu";
+      [["Home", "index.html"], ["Explore Careers", "explore.html"], ["How It Works", "how-it-works.html"], ["Login", "login.html"], ["Sign up", "signup.html"]].forEach(function (item) {
+        var a = document.createElement("a");
+        a.textContent = item[0];
+        a.href = item[1];
+        menu.appendChild(a);
+      });
+      document.body.appendChild(menu);
+    }, true);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
