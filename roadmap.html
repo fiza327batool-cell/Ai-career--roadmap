@@ -79,7 +79,7 @@ const RES={
  "linux":[["Linux Journey","https://linuxjourney.com"]],
  "node.js":[["Node.js learn","https://nodejs.org/en/learn"]]
 };
-const resFor=s=>{const k=s.toLowerCase();return RES[k]||[["Search tutorials","https://www.google.com/search?q="+encodeURIComponent("learn "+s+" tutorial for beginners")],["Find a roadmap","https://roadmap.sh"]]};
+const resFor=s=>RES[s.toLowerCase()]||[];
 const PROJECTS={
  "Web Developer":["Build a responsive personal portfolio site","Create a full-stack to-do or notes app with login","Clone a real website (e.g. a landing page) pixel-perfect"],
  "Data Analyst":["Analyse a public dataset from Kaggle and write up insights","Build an interactive dashboard (Power BI or Tableau)","Clean a messy dataset with SQL and Python and document it"],
@@ -163,9 +163,7 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="sync.js"></script>
-<script src="roadmap-ui.js"></script>
-<script src="ai.js"></script>
-<script src="videos.js"></script>
+<script src="lessons.js"></script>
 <script src="pdf.js"></script>
 </body>
 </html>
