@@ -2,7 +2,7 @@
 var WORKER = "https://snowy-art-9c33roadmap-ai.aleezaybabar01.workers.dev/";
 var LEVELS = ["Basics", "Practice"]; // important skills get both, others only Basics
 var plans = JSON.parse(localStorage.getItem("aiSteps")) || {};
-var cache = JSON.parse(localStorage.getItem("videoCache")) || {};
+var cache = JSON.parse(localStorage.getItem("videoCache2")) || {};
 
 var css = document.createElement("style");
 css.textContent =
@@ -90,7 +90,7 @@ async function getVideos(skill, level) {
     var list = await res.json();
     if (!list.length) throw new Error("no videos");
     cache[key] = list;
-    localStorage.setItem("videoCache", JSON.stringify(cache));
+    localStorage.setItem("videoCache2", JSON.stringify(cache));
   }
   return cache[key];
 }
@@ -137,8 +137,8 @@ var apiReady = new Promise(function (resolve) {
 
 async function playVideo(skill, video, onClose) {
   var screen = document.createElement("div");
-  screen.style.cssText = "position:fixed;inset:0;z-index:300;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;color:white;";
-  var btn = "padding:10px 22px;border-radius:10px;border:1px solid #666;background:#222;color:white;font-weight:600;cursor:pointer";
+  screen.style.cssText = "position:fixed;inset:0;z-index:300;background:#faf8ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;color:#131b2e;";
+  var btn = "padding:10px 24px;border-radius:99px;border:1px solid #b9b9f0;background:#f2f3ff;color:#4648d4;font-weight:600;cursor:pointer";
   screen.innerHTML =
     '<div style="position:relative;width:min(100%,calc((100vh - 140px) * 16 / 9));aspect-ratio:16/9">' +
     '<div id="player"></div></div>' +
