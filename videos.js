@@ -71,8 +71,8 @@ var apiReady = new Promise(function (resolve) {
 
 async function playVideo(skill, video, onClose) {
   var screen = document.createElement("div");
-  screen.style.cssText = "position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;color:white;";
-  screen.innerHTML = '<div style="width:100%;max-width:760px;aspect-ratio:16/9"><div id="player"></div></div><p id="watchNote">Loading...</p><div style="display:flex;gap:12px"><button id="playBtn" style="background:#4648d4;padding:10px 24px;border-radius:99px">Play / Pause</button><button id="closeBtn" style="border:1px solid white;padding:10px 24px;border-radius:99px">Close</button></div>';
+  screen.style.cssText = "position:fixed;inset:0;z-index:300;background:#faf8ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;color:#131b2e;";
+  screen.innerHTML = '<div style="width:100%;max-width:760px;aspect-ratio:16/9"><div id="player"></div></div><p id="watchNote">Loading...</p><div style="display:flex;gap:12px"><button id="playBtn" style="background:#4648d4;color:white;padding:10px 24px;border-radius:99px;font-weight:700">Play / Pause</button><button id="fullBtn" style="background:#4648d4;color:white;padding:10px 24px;border-radius:99px;font-weight:700">Full screen</button><button id="closeBtn" style="background:#4648d4;color:white;padding:10px 24px;border-radius:99px;font-weight:700">Close</button></div>';
   document.body.appendChild(screen);
   var note = screen.querySelector("#watchNote");
 
@@ -82,6 +82,11 @@ async function playVideo(skill, video, onClose) {
     clearInterval(timer);
     screen.remove();
     onClose();
+  };
+
+  screen.querySelector("#fullBtn").onclick = function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else screen.requestFullscreen();
   };
 
   await apiReady;
